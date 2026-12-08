@@ -1,0 +1,12 @@
+# Terraform's working folder (downloaded plugins)
+.terraform/
+
+# Terraform's notebook - it can contain secrets, it lives in S3
+*.tfstate
+*.tfstate.*
+
+# Variable files can contain passwords
+*.tfvars
+
+# Lambda zip files are built automatically
+*.zip
