@@ -92,3 +92,52 @@ resource "aws_route_table_association" "public_b" {
   subnet_id      = aws_subnet.public_b.id
   route_table_id = aws_route_table.public.id
 }
+
+resource "aws_eip" "bankapp" {
+
+  domain = "vpc"
+  tags = {
+    Name = "bankapp-eip"
+  }
+}
+
+resource "aws_nat_gateway" "bankapp" {
+
+  allocation_id = aws_eip.bankapp.id
+  subnet_id     = aws_subnet.public_a.id
+
+  tags = {
+    Name = "bankapp-nat-gateway"
+  }
+
+  depends_on = [aws_internet_gateway.bankapp] # ← here: build the gate first
+}
+
+resource "aws_route_table" "private" {
+
+  vpc_id = aws_vpc.bankapp.id
+
+  route {
+    cidr_block     = "0.0.0.0/0"
+    nat_gateway_id = aws_nat_gateway.bankapp.id
+  }
+
+  tags = {
+    Name = "bankapp-private-route-table"
+  }
+
+}
+
+resource "aws_route_table_association" "private_a" {
+
+  subnet_id      = aws_subnet.private_a.id
+  route_table_id = aws_route_table.private.id
+
+}
+
+resource "aws_route_table_association" "private_b" {
+
+  subnet_id      = aws_subnet.private_b.id
+  route_table_id = aws_route_table.private.id
+
+}
