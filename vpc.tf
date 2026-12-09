@@ -1,5 +1,4 @@
 # Network: the VPC, plus public and private subnets in 2 Availability Zones (eu-west-3a and eu-west-3b)
-
 resource "aws_vpc" "bankapp" {
 
   cidr_block           = "10.0.0.0/16"
@@ -57,4 +56,39 @@ resource "aws_subnet" "private_b" {
   tags = {
     Name = "bankapp-private-subnet-b"
   }
+}
+
+resource "aws_internet_gateway" "bankapp" {
+
+  vpc_id = aws_vpc.bankapp.id
+
+  tags = {
+    Name = "bankapp-internet-gateway"
+  }
+
+}
+
+resource "aws_route_table" "public" {
+  vpc_id = aws_vpc.bankapp.id
+
+  route {
+    cidr_block = "0.0.0.0/0"
+    gateway_id = aws_internet_gateway.bankapp.id
+  }
+
+  tags = {
+    Name = "bankapp-public-route-table"
+  }
+}
+
+resource "aws_route_table_association" "public_a" {
+
+  subnet_id      = aws_subnet.public_a.id
+  route_table_id = aws_route_table.public.id
+}
+
+resource "aws_route_table_association" "public_b" {
+
+  subnet_id      = aws_subnet.public_b.id
+  route_table_id = aws_route_table.public.id
 }
