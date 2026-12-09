@@ -12,5 +12,11 @@ terraform {
       source  = "hashicorp/aws" # the official AWS plugin
       version = "~> 6.0"        # use 6.x, never jump to 7 by surprise
     }
+
+    # NEW: the key factory tool 🏭
+    tls = {
+      source  = "hashicorp/tls" # official plugin that makes keys
+      version = "~> 4.0"        # use 4.x
+    }
   }
 }
