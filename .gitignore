@@ -10,3 +10,5 @@
 
 # Lambda zip files are built automatically
 *.zip
+# Private SSH keys - never commit
+*.pem

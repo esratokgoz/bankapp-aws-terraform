@@ -18,5 +18,11 @@ terraform {
       source  = "hashicorp/tls" # official plugin that makes keys
       version = "~> 4.0"        # use 4.x
     }
+
+    # NEW: the file writer tool 📄 saves my private key as a .pem file on my laptop
+    local = {
+      source  = "hashicorp/local" # official plugin that writes files
+      version = "~> 2.0"          # use 2.x
+    }
   }
 }

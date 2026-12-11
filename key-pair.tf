@@ -12,3 +12,9 @@ resource "aws_key_pair" "bankapp" {
     Name = "bankapp-key"
   }
 }
+
+resource "local_file" "bankapp_private_key" {
+  content         = tls_private_key.bankapp.private_key_pem
+  filename        = "../bankapp-key.pem"
+  file_permission = "0600"
+}

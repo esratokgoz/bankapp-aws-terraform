@@ -73,7 +73,7 @@ resource "aws_security_group" "docker-host" {
     from_port       = 22
     to_port         = 22
     protocol        = "tcp"
-    security_groups = [aws_security_group.bastion-host.id]
+    security_groups = [aws_security_group.bastion-host.id, aws_security_group.ansible.id]
 
   }
 
@@ -105,5 +105,128 @@ resource "aws_security_group" "database" {
 
   tags = {
     Name = "bankapp-database-sg"
+  }
+}
+
+resource "aws_security_group" "ansible" {
+
+  name        = "bankapp-ansible-sg"
+  description = "Allow traffic to Ansible"
+  vpc_id      = aws_vpc.bankapp.id
+
+  ingress {
+    from_port       = 22
+    to_port         = 22
+    protocol        = "tcp"
+    security_groups = [aws_security_group.bastion-host.id, aws_security_group.jenkins.id]
+  }
+
+  egress {
+    from_port   = 0
+    to_port     = 0
+    protocol    = "-1"
+    cidr_blocks = ["0.0.0.0/0"]
+  }
+
+  tags = {
+    Name = "bankapp-ansible-sg"
+  }
+
+}
+
+resource "aws_security_group" "jenkins" {
+
+
+  name        = "bankapp-jenkins-sg"
+  description = "Allow traffic to Jenkins"
+  vpc_id      = aws_vpc.bankapp.id
+
+  ingress {
+    from_port       = 22
+    to_port         = 22
+    protocol        = "tcp"
+    security_groups = [aws_security_group.bastion-host.id]
+  }
+  ingress {
+    from_port       = 8080
+    to_port         = 8080
+    protocol        = "tcp"
+    security_groups = [aws_security_group.alb.id]
+
+  }
+
+  egress {
+    from_port   = 0
+    to_port     = 0
+    protocol    = "-1"
+    cidr_blocks = ["0.0.0.0/0"]
+
+  }
+
+  tags = {
+    Name = "bankapp-jenkins-sg"
+  }
+
+}
+
+resource "aws_security_group" "sonarqube" {
+
+  name        = "bankapp-sonarqube-sg"
+  description = "Allow traffic to SonarQube"
+  vpc_id      = aws_vpc.bankapp.id
+
+  ingress {
+    from_port       = 9000
+    to_port         = 9000
+    protocol        = "tcp"
+    security_groups = [aws_security_group.jenkins.id]
+  }
+  ingress {
+    from_port       = 22
+    to_port         = 22
+    protocol        = "tcp"
+    security_groups = [aws_security_group.bastion-host.id]
+  }
+
+  egress {
+    from_port   = 0
+    to_port     = 0
+    protocol    = "-1"
+    cidr_blocks = ["0.0.0.0/0"]
+  }
+}
+
+resource "aws_security_group" "nexus" {
+
+  name        = "bankapp-nexus-sg"
+  description = "Allow traffic to Nexus"
+  vpc_id      = aws_vpc.bankapp.id
+
+  ingress {
+    from_port       = 8081
+    to_port         = 8081
+    protocol        = "tcp"
+    security_groups = [aws_security_group.alb.id, aws_security_group.jenkins.id]
+  }
+
+  ingress {
+    from_port       = 22
+    to_port         = 22
+    protocol        = "tcp"
+    security_groups = [aws_security_group.bastion-host.id]
+
+  }
+
+  ingress {
+    from_port       = 8085
+    to_port         = 8085
+    protocol        = "tcp"
+    security_groups = [aws_security_group.jenkins.id, aws_security_group.docker-host.id]
+  }
+  egress {
+    from_port   = 0
+    to_port     = 0
+    protocol    = "-1"
+    cidr_blocks = ["0.0.0.0/0"]
   }
 }
