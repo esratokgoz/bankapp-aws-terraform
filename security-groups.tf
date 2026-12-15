@@ -179,7 +179,7 @@ resource "aws_security_group" "sonarqube" {
     from_port       = 9000
     to_port         = 9000
     protocol        = "tcp"
-    security_groups = [aws_security_group.jenkins.id]
+    security_groups = [aws_security_group.jenkins.id, aws_security_group.alb.id]
   }
   ingress {
     from_port       = 22
