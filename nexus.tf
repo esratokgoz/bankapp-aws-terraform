@@ -7,4 +7,7 @@ resource "aws_instance" "nexus" {
   subnet_id                   = aws_subnet.private_a.id
   associate_public_ip_address = false
 
+  tags = {
+    Name = "bankapp-nexus-server"
+  } 
 }
